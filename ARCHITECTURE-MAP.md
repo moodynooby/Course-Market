@@ -1,6 +1,6 @@
 # Architecture Map
 
-Last updated: 2026-11-20
+Last updated: 2026-12-15
 
 ## System Overview
 
@@ -29,8 +29,8 @@ PostgreSQL / Auth0
 | Feature orchestration | `src/hooks/`                                             | Course selection, semester loading, preferences, schedule generation     |
 | Client boundaries     | `src/services/`                                          | HTTP requests, caching, and search indexes                               |
 | Pure domain logic     | `src/utils/`                                             | Schedule generation, scoring, conflicts, calendar export, storage        |
-| Server functions      | netlify/functions/, api/[...path].ts                     | Authenticated HTTP handlers, Vercel/Netlify adapters, response contracts |
-| Courses MCP server    | `mcp/`, `netlify/functions/mcp.ts`                       | Read-only Streamable HTTP MCP server for semesters, courses, & schedules |
+| Server functions      | `netlify/functions/`, `api/`                             | Authenticated HTTP handlers, Vercel/Netlify adapters, response contracts |
+| Courses MCP server    | `mcp/`, `netlify/functions/mcp.ts`, `api/[...path].ts`   | Read-only Streamable HTTP MCP server for semesters, courses, & schedules |
 | Agent skills          | `.agents/skills/`                                        | Portable Agent Skills (`SKILL.md`) for course discovery & scheduling     |
 | Persistence           | `db/`                                                    | Drizzle schema, validation, seed data                                    |
 | Verification          | `src/`, `mcp/`, `db/` `__tests__/`                       | Owner-boundary behavior tests                                            |
@@ -86,6 +86,5 @@ Split these files only along independently testable responsibilities.
 
 ## Change Discipline
 
-- Read `ARCHITECTURE-MAP.md` and relevant `docs/` before changing a domain.
-- Update this map when ownership, dependency direction, or a contract changes.
-- Update the relevant document and `CHANGELOG.md` after completing a task.
+- Read `ARCHITECTURE-MAP.md` before changing a domain.
+- Update this map when ownership, dependency direction, or a contract changes; no changelog or task logs are required.

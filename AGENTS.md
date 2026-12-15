@@ -5,9 +5,8 @@
 Read before acting; do not assume repository structure or conventions:
 
 - [ARCHITECTURE-MAP.md](ARCHITECTURE-MAP.md) — System boundaries, dependencies, hot spots, anti-regression contracts.
-- [DESIGN.md](DESIGN.md) — Visual identity, UI tokens, 12px geometry, styling standards.
-- [CONTRIBUTING.md](CONTRIBUTING.md) — Git workflow, branch discipline, commit rules, and quality gates.
-- [docs/documentation-standards.md](docs/documentation-standards.md) — Documentation lifecycle and CHANGELOG standards.
+- [DESIGN.md](DESIGN.md) — Visual identity, UI tokens, 12px geometry, styling standards (read for UI/styling tasks).
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Git workflow, validation matrix, and quality gate commands.
 
 ## Operating Principles
 
@@ -28,7 +27,7 @@ Follow this sequential loop for every task:
    - *Iteration:* Run targeted unit tests (`pnpm exec vitest run <path>`) and typecheck (`pnpm run typecheck`).
    - *Completion Gate:* Run `pnpm run lint` (Biome, Markdownlint, ShellCheck, TypeScript, full tests). Must exit 0.
    - *Autofixes:* Use `pnpm run lint:fix` only when rewriting supported files is intentional.
-5. **Document:** Update the owning record in `docs/` (or create a new one following [docs/documentation-standards.md](docs/documentation-standards.md)) and update `CHANGELOG.md` when release-relevant.
+5. **Document:** Update [ARCHITECTURE-MAP.md](ARCHITECTURE-MAP.md), [DESIGN.md](DESIGN.md), or [README.md](README.md) only when a durable boundary, token, or CLI/schema contract changes. Skip doc edits for bugfixes, internal refactors, and tests.
 
 ## Hard Constraints
 

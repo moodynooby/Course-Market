@@ -77,22 +77,18 @@ src/
 ├── components/       # Reusable UI and feature components
 ├── context/          # Auth, config, theme, and toast providers
 ├── hooks/            # Feature orchestration
-├── native/           # Capacitor and platform adapters
 ├── pages/            # Route-level screens
 ├── services/         # API and search boundaries
 ├── types/            # Shared domain types
 └── utils/            # Schedule, storage, export, and search helpers
 ```
 
-### Backend (Netlify Functions)
+### Backend & MCP
 
 ```text
-netlify/functions/
-├── professors.ts
-├── semesters.ts
-├── trades.ts
-├── user-profile.ts
-└── lib/              # Auth, response, wrapping, and push helpers
+netlify/functions/    # Serverless handlers (courses, mcp, professors, schedules, semesters, trades, user-profile)
+api/                  # Vercel catch-all adapter (_adapter.ts, [...path].ts, index.ts)
+mcp/                  # Courses-only Streamable HTTP MCP server
 ```
 
 ## Dev
@@ -117,61 +113,15 @@ pnpm run db:studio    # Drizzle Studio GUI
 pnpm run db:seed      # Seed the database
 ```
 
-## Native App (Capacitor)
+### Optional Push Notifications
 
-AuraIsHub ships as a Capacitor 8 Android app, wrapping the existing React build in a thin native shell — no rewrite. The `android/` directory is committed. The app is distributed only on Android.
-
-### Native-only features
-
-| Feature            | Implementation                                                                                                                 |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| Push notifications | `@capacitor/push-notifications` + `netlify/functions/lib/push.ts` (FCM v1 / APNs); trade status changes ping watching students |
-| Deep links         | `auraishub://trading?tradeId=42`, `auraishub://courses?courseCode=...` land on the exact trade/course and highlight it         |
-| Native share sheet | Timetable screenshots share straight to WhatsApp/Instagram via `@capacitor/share` (web falls back to clipboard)                |
-| Icon badges        | `@capawesome/capacitor-badge` shows pending activity; clears on foreground                                                     |
-| Haptics            | Success/error/light feedback on trade actions and calendar swipes                                                              |
-| Touch gestures     | Swipe between weeks/days on the calendar                                                                                       |
-
-### Build & run
-
-```bash
-pnpm run build:native   # Production build for native
-pnpm run cap:sync       # Sync web build into the native projects
-pnpm run cap:build:android  # Open Android Studio (or build APK with Gradle)
-```
-
-### CI: build & publish to GitHub Releases
-
-`.github/workflows/build-and-release.yml` builds the signed release APK/AAB and publishes them to a GitHub Release:
-
-- Push a tag matching `v*` (e.g. `git tag v1.2.0 && git push --tags`), or trigger it manually from the Actions tab.
-- The `auraishub.apk` is always attached to the release; the AAB is included once the signing secrets below are configured.
-- The website's **Download App** button links to the latest release.
-
-To produce a **signed** release build, add these repository secrets (`Settings → Secrets and variables → Actions`):
-
-| Secret                      | Value                                                     |
-| --------------------------- | --------------------------------------------------------- |
-| `ANDROID_KEYSTORE_BASE64`   | `base64 -w 0 app.keystore` output of your `.jks` keystore |
-| `ANDROID_KEYSTORE_PASSWORD` | Keystore password                                         |
-| `ANDROID_KEY_ALIAS`         | Key alias inside the keystore                             |
-| `ANDROID_KEY_PASSWORD`      | Key password                                              |
-
-Without them the workflow still builds and uploads an unsigned APK.
-
-### Push notification setup (production)
-
-Push needs real credentials set on Netlify (Functions): `FCM_PROJECT_ID` and `FCM_SERVICE_ACCOUNT_JSON` (a GCP service account with Firebase Messaging scope). Without them, trade updates still work — pushes simply no-op. The `push_notification_token` column is added to `user_profiles`; run `pnpm run db:push` after merging to apply the schema change.
-
-### Store publishing
-
-`./gradlew assembleRelease` (or `bundleRelease`) in `android/` produces the APK/AAB. The AAB goes to the Google Play Console (one-time $25 developer fee), or you can sideload the APK directly. The deep-link scheme `auraishub` is already declared in `AndroidManifest.xml` and `capacitor.config.ts` (`app.aurais`).
+Trade watch notifications use Firebase Cloud Messaging when `FCM_PROJECT_ID` and `FCM_SERVICE_ACCOUNT_JSON` are configured on the server; without them, trade updates still succeed and pushes no-op.
 
 ## Seeding
 
 Requires `DATABASE_URL` (environment variable or `.env`) pointing at the PostgreSQL/Neon database.
 
-After schema changes, apply them to the target database with `pnpm run db:push` before deploying code that reads the new columns.
+After schema changes, apply them to the target database with `pnpm run db:push` before running or deploying code against updated columns.
 
 ### Step 1 — Course directory to JSON
 
@@ -192,4 +142,4 @@ pnpm run db:seed                                      # every file in .import/se
 pnpm run db:seed -- .import/semesters/Winter2027.json # one semester
 ```
 
-Seeding creates or updates the `semesters` row first, then upserts courses and sections, deletes rows that no longer exist in the directory file, and verifies the final row counts. Re-running is safe and leaves the database matching the file. The scratch JSON is deleted after a successful seed; regenerate it from the directory file when needed.
+Seeding creates or updates the `semesters` row first, then upserts courses and sections, deletes rows that no longer exist in the directory file, and verifies the final row counts. Upserts coalesce `prerequisites`, `antirequisites`, and `ger_categories` so older exports do not clear populated metadata. Capacity and enrolled counts default to `0` when absent from the directory, and `School`, `Level`, `Course ID`, `Term`, and `Course Area` columns are not persisted. Re-running is safe and leaves the database matching the file; the scratch JSON is deleted after a successful seed.

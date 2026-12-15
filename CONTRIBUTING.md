@@ -1,11 +1,11 @@
 # Contributing
 
-Last updated: 2026-11-15
+Last updated: 2026-12-15
 
 ## Prerequisites
 
 - Node.js 24
-- pnpm 11.21.0
+- pnpm (version pinned in `package.json`)
 - ShellCheck only when changing shell scripts
 
 Use the pnpm version pinned in `package.json`.
@@ -19,8 +19,7 @@ pnpm run setup:hooks
 
 1. `AGENTS.md`
 2. `ARCHITECTURE-MAP.md`
-3. `docs/documentation-standards.md`
-4. Relevant documents under `docs/`
+3. `DESIGN.md` (when changing UI/styling)
 
 ## Quality Gate
 
@@ -54,7 +53,7 @@ The gate must never rewrite files. Do not bypass checks, suppress real diagnosti
 | Area                          | Minimum validation                                                      |
 | ----------------------------- | ----------------------------------------------------------------------- |
 | Frontend or shared logic      | `pnpm run typecheck` and focused Vitest tests                           |
-| Netlify Functions or database | `pnpm run typecheck` and focused `netlify/` or `db/` tests              |
+| Server functions or database  | `pnpm run typecheck` and focused `netlify/`, `mcp/`, or `db/` tests     |
 | Documentation/config          | Markdown/config checks and `pnpm run typecheck` when scripts change     |
 | Schedule engine               | `src/utils/__tests__/schedule.test.ts` and `schedule-generator.test.ts` |
 
@@ -71,7 +70,5 @@ Before final review, run `pnpm run lint`. For user-facing changes, also smoke-te
 
 ## Documentation
 
-- Update `ARCHITECTURE-MAP.md` when architecture or contracts change.
-- Update the relevant `docs/` record after completing work.
-- Update `CHANGELOG.md` for release-relevant changes.
-- Follow `docs/documentation-standards.md` for status and naming.
+- Update `ARCHITECTURE-MAP.md`, `DESIGN.md`, or `README.md` only when durable boundaries, tokens, or CLI/schema contracts change.
+- Do not maintain a changelog or per-task records; Conventional Commits carry change history.
