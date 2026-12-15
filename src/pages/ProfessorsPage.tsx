@@ -28,6 +28,22 @@ import type { Professor } from '../types';
 
 type SortKey = 'name' | 'rating' | 'count';
 
+const GridList = forwardRef<HTMLDivElement, React.HTMLProps<HTMLDivElement>>(
+  ({ children, ...props }, ref) => (
+    <Box
+      ref={ref}
+      {...props}
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+        gap: 3,
+      }}
+    >
+      {children}
+    </Box>
+  ),
+);
+
 export default function ProfessorsPage() {
   const { getToken } = useAuthContext();
   const [searchParams] = useSearchParams();
@@ -277,23 +293,7 @@ export default function ProfessorsPage() {
             </Card>
           )}
           style={{ height: 'calc(100vh - 340px)', minHeight: '400px' }}
-          components={{
-            List: forwardRef<HTMLDivElement, React.HTMLProps<HTMLDivElement>>(
-              ({ children, ...props }, ref) => (
-                <Box
-                  ref={ref}
-                  {...props}
-                  sx={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-                    gap: 3,
-                  }}
-                >
-                  {children}
-                </Box>
-              ),
-            ),
-          }}
+          components={{ List: GridList }}
         />
       )}
 

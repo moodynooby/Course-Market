@@ -287,7 +287,7 @@ export function computeScheduleFeaturesWithContext(
       return a.start - b.start;
     });
 
-    const gapLimit = preferences.maxGapMinutes > 0 ? preferences.maxGapMinutes : 0;
+    const gapLimit = Math.max(preferences.maxGapMinutes, 0);
     let currentDay = allSlots[0].day;
     let dayEndsBeforeLunch = false;
     let dayStartsAfterLunch = false;
