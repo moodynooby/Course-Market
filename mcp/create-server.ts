@@ -91,7 +91,7 @@ export function createCoursesMcpServer(dataSource: CourseDataSource): McpServer 
     {
       title: 'Search Courses',
       description:
-        'Search and filter courses in a semester by keyword (code, title, description, or instructor), subject, credit range, or open seat availability.',
+        'Search and filter courses in a semester by keyword (code, title, description, or instructor), subject, or credit range.',
       inputSchema: searchCoursesInputShape,
       annotations: READ_ONLY_TOOL_ANNOTATIONS,
     },
@@ -103,7 +103,7 @@ export function createCoursesMcpServer(dataSource: CourseDataSource): McpServer 
     {
       title: 'Get Course Details',
       description:
-        'Fetch complete metadata and all sections (instructors, seat counts, meeting days and times) for a single course by courseCode or courseId.',
+        'Fetch complete metadata and all sections (instructors, meeting days and times) for a single course by courseCode or courseId.',
       inputSchema: getCourseDetailsInputShape,
       annotations: READ_ONLY_TOOL_ANNOTATIONS,
     },
@@ -127,7 +127,7 @@ export function createCoursesMcpServer(dataSource: CourseDataSource): McpServer 
     {
       title: 'Generate Schedules',
       description:
-        'Generate and rank conflict-free timetables for a set of courses using time window, gap, day-avoidance, credit, instructor-blocking, open-seat, and pinned-section constraints.',
+        'Generate and rank conflict-free timetables for a set of courses using time window, gap, day-avoidance, credit, instructor-blocking, and pinned-section constraints.',
       inputSchema: generateSchedulesInputShape,
       annotations: READ_ONLY_TOOL_ANNOTATIONS,
     },
@@ -207,7 +207,7 @@ export function createCoursesMcpServer(dataSource: CourseDataSource): McpServer 
         preferences: z
           .string()
           .optional()
-          .describe('Optional constraints like "no Fridays, start after 10:00, open seats only"'),
+          .describe('Optional constraints like "no Fridays, start after 10:00"'),
       },
     },
     ({ semesterId, courses, preferences }) => ({
@@ -225,7 +225,7 @@ export function createCoursesMcpServer(dataSource: CourseDataSource): McpServer 
               preferences
                 ? `Preferences: ${preferences}`
                 : 'Ask if any time/day preferences apply.',
-              'Steps: resolve exact course codes via search_courses / get_course_details, run generate_schedules, present the top 3 ranked schedules clearly (days, times, instructors, seat availability, total credits), and offer .ics export via export_schedule_ics.',
+              'Steps: resolve exact course codes via search_courses / get_course_details, run generate_schedules, present the top 3 ranked schedules clearly (days, times, instructors, total credits), and offer .ics export via export_schedule_ics.',
             ].join('\n'),
           },
         },
@@ -238,7 +238,7 @@ export function createCoursesMcpServer(dataSource: CourseDataSource): McpServer 
     {
       title: 'Find Non-Conflicting Electives',
       description:
-        'Find open-seat elective courses that fit cleanly around a student’s fixed/pinned sections.',
+        'Find elective courses that fit cleanly around a student’s fixed/pinned sections.',
       argsSchema: {
         semesterId: z.string().optional().describe('Semester ID (defaults to active semester)'),
         fixedSections: z
@@ -254,13 +254,13 @@ export function createCoursesMcpServer(dataSource: CourseDataSource): McpServer 
           content: {
             type: 'text',
             text: [
-              'Find open-seat elective courses that do not conflict with my existing schedule using AuraIsHub Courses MCP tools.',
+              'Find elective courses that do not conflict with my existing schedule using AuraIsHub Courses MCP tools.',
               semesterId
                 ? `Semester: ${semesterId}`
                 : 'First call list_semesters to identify the active semester.',
               `Fixed sections: ${fixedSections}`,
               `Elective topic or subject: ${topicOrSubject}`,
-              'Steps: verify fixed sections with check_section_conflicts, search open-seat candidates via search_courses (openSeatsOnly: true), check each candidate against the fixed sections using check_section_conflicts or generate_schedules, and rank the best-fitting options.',
+              'Steps: verify fixed sections with check_section_conflicts, search candidates via search_courses, check each candidate against the fixed sections using check_section_conflicts or generate_schedules, and rank the best-fitting options.',
             ].join('\n'),
           },
         },

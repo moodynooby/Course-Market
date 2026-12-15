@@ -1,4 +1,4 @@
-import { Close, Download, EventNote, Google, Person, School } from '@mui/icons-material';
+import { Close, Download, EventNote, Google, Person } from '@mui/icons-material';
 import {
   Alert,
   AppBar,
@@ -777,7 +777,6 @@ export default function CalendarView({
             if (!section || !course) return null;
             const slot = section.timeSlots[0];
             const startDate = slot?.startDate;
-            const remaining = section.capacity - section.enrolled;
             const gcalUrl = section.timeSlots.length
               ? buildGoogleCalendarUrlForSlot(
                   section,
@@ -826,15 +825,6 @@ export default function CalendarView({
                         <Typography variant="body1">{section.instructor}</Typography>
                       </Stack>
                     )}
-                    <Stack direction="row" spacing={1.5} sx={{ mb: 1, alignItems: 'center' }}>
-                      <School color="primary" fontSize="small" />
-                      <Typography variant="body1">
-                        {section.enrolled}/{section.capacity} enrolled
-                        {Number.isFinite(remaining)
-                          ? ` (${remaining} seat${remaining === 1 ? '' : 's'} left)`
-                          : ''}
-                      </Typography>
-                    </Stack>
                     {startDate &&
                       (() => {
                         const s = new Date(startDate);

@@ -9,8 +9,6 @@ function makeSection(overrides: Partial<Section>): Section {
     sectionNumber: '001',
     instructor: 'Dr. Test',
     timeSlots: [],
-    capacity: 30,
-    enrolled: 10,
     ...overrides,
   };
 }
@@ -57,17 +55,15 @@ describe('buildSectionsByCourse', () => {
 });
 
 describe('prefilterSections', () => {
-  it('deduplicates sections with identical time slots, keeping lowest enrolled', () => {
+  it('deduplicates sections with identical time slots, keeping the first', () => {
     const sec1 = makeSection({
       id: 's1',
       courseId: 'c1',
-      enrolled: 25,
       timeSlots: [{ day: 'M', startTime: '10:00', endTime: '11:00' }],
     });
     const sec2 = makeSection({
       id: 's2',
       courseId: 'c1',
-      enrolled: 5,
       timeSlots: [{ day: 'M', startTime: '10:00', endTime: '11:00' }],
     });
     const input = new Map([['c1', [sec1, sec2]]]);
@@ -77,7 +73,7 @@ describe('prefilterSections', () => {
 
     const filtered = report.sectionsByCourse.get('c1');
     expect(filtered).toHaveLength(1);
-    expect(filtered?.[0].id).toBe('s2');
+    expect(filtered?.[0].id).toBe('s1');
     expect(report.summary.dedupRemoved).toBe(1);
     expect(report.summary.dedupCourses).toEqual(['CS101']);
   });

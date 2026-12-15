@@ -25,8 +25,6 @@ const sections: Section[] = [
       { day: 'W', startTime: '09:00', endTime: '09:50' },
       { day: 'F', startTime: '09:00', endTime: '09:50' },
     ],
-    capacity: 40,
-    enrolled: 32,
   },
 ];
 

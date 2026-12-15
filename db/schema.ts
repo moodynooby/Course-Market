@@ -124,8 +124,6 @@ export const semesterSections = pgTable('semester_sections', {
     .references(() => semesterCourses.id),
   sectionNumber: varchar('section_number', { length: 20 }).notNull(),
   instructor: varchar('instructor', { length: 255 }).notNull().default(''),
-  capacity: integer('capacity').notNull().default(0),
-  enrolled: integer('enrolled').notNull().default(0),
   timeSlots: jsonb('time_slots').notNull().default([]),
   semesterId: varchar('semester_id', { length: 50 })
     .notNull()

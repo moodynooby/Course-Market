@@ -69,25 +69,6 @@ export const CourseCard = memo(function CourseCard({
     return Array.from(set);
   }, [sections]);
 
-  const seatStats = useMemo(() => {
-    let totalCap = 0;
-    let totalEnrolled = 0;
-    let hasData = false;
-    for (const section of sections) {
-      if (section.capacity > 0) {
-        hasData = true;
-        totalCap += section.capacity;
-        totalEnrolled += section.enrolled;
-      }
-    }
-    return {
-      hasData,
-      openSeats: Math.max(0, totalCap - totalEnrolled),
-      totalCap,
-      totalEnrolled,
-    };
-  }, [sections]);
-
   const catalogDetails = [
     { label: 'Prerequisites', value: course.prerequisites },
     { label: 'Antirequisites', value: course.antirequisites },
@@ -236,19 +217,6 @@ export const CourseCard = memo(function CourseCard({
                   {instructors.length > 3 ? '…' : ''}
                 </Typography>
               )}
-              {seatStats.hasData && (
-                <Typography
-                  variant="caption"
-                  sx={{
-                    color: seatStats.openSeats === 0 ? 'error.main' : 'text.secondary',
-                    fontWeight: seatStats.openSeats === 0 ? 600 : 400,
-                  }}
-                >
-                  {seatStats.openSeats === 0
-                    ? 'All sections full'
-                    : `${seatStats.openSeats} spots open across sections`}
-                </Typography>
-              )}
             </Stack>
           )}
         </Stack>
@@ -321,9 +289,6 @@ export const CourseCard = memo(function CourseCard({
               const conflictMessage = conflictDetails?.get(section.id);
               const { timeDisplay } = formatTimeSlots(section.timeSlots);
               const uniqueDays = Array.from(new Set(section.timeSlots.map((s) => s.day)));
-              const seatsLeft = Math.max(0, section.capacity - section.enrolled);
-              const isFull = section.capacity > 0 && seatsLeft === 0;
-              const isNearFull = section.capacity > 0 && seatsLeft > 0 && seatsLeft <= 5;
 
               return (
                 <Card
@@ -405,24 +370,6 @@ export const CourseCard = memo(function CourseCard({
                             >
                               Section {section.sectionNumber}
                             </Typography>
-                            {section.capacity > 0 && (
-                              <Chip
-                                size="small"
-                                variant="outlined"
-                                label={
-                                  isFull
-                                    ? 'Full (0 seats)'
-                                    : `${seatsLeft} ${seatsLeft === 1 ? 'seat' : 'seats'} left (${section.enrolled}/${section.capacity})`
-                                }
-                                color={isFull ? 'error' : isNearFull ? 'warning' : 'default'}
-                                sx={{
-                                  height: 20,
-                                  fontSize: '0.7rem',
-                                  fontWeight: isFull || isNearFull ? 600 : 400,
-                                  borderRadius: 1,
-                                }}
-                              />
-                            )}
                           </Stack>
 
                           <Stack

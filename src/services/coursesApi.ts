@@ -32,7 +32,6 @@ export interface CourseSearchParams {
   semesterId: string;
   query?: string;
   subject?: string;
-  openSeatsOnly?: boolean;
   limit?: number;
   offset?: number;
 }
@@ -48,7 +47,6 @@ export async function searchCoursesApi(params: CourseSearchParams): Promise<Cour
   query.set('semesterId', params.semesterId);
   if (params.query?.trim()) query.set('q', params.query.trim());
   if (params.subject && params.subject !== 'all') query.set('subject', params.subject);
-  if (params.openSeatsOnly) query.set('openSeatsOnly', 'true');
   if (params.limit !== undefined) query.set('limit', String(params.limit));
   if (params.offset !== undefined) query.set('offset', String(params.offset));
 

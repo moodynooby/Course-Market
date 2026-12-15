@@ -16,8 +16,6 @@ function makeSection(overrides: Partial<Section> & { timeSlots: TimeSlot[] }): S
     courseId: 'c1',
     sectionNumber: '001',
     instructor: 'Dr. Test',
-    capacity: 30,
-    enrolled: 10,
     ...overrides,
   };
 }

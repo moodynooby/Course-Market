@@ -6,9 +6,8 @@ Reference for the `preferences` and constraint fields accepted by `generate_sche
 
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
-| `pinnedSections` | `Record<string, string>` | Maps `courseCode` (or `courseId`) to a locked `sectionNumber` (or `sectionId`). Pinned sections bypass `openSeatsOnly` and `blockedInstructors`. |
+| `pinnedSections` | `Record<string, string>` | Maps `courseCode` (or `courseId`) to a locked `sectionNumber` (or `sectionId`). Pinned sections bypass `blockedInstructors`. |
 | `blockedInstructors` | `string[]` | Case-insensitive substring filter excluding matching instructors from non-pinned candidate sections. |
-| `openSeatsOnly` | `boolean` | When `true`, excludes sections where `capacity > 0 && enrolled >= capacity`. Sections with `capacity === 0` (untracked capacity) are treated as open. |
 | `maxResults` | `number` (`1`–`20`, default `5`) | Caps returned top-ranked schedules while `totalGenerated` reports how many conflict-free schedules were found. |
 
 ## `preferences` Object
@@ -32,5 +31,5 @@ When `totalGenerated === 0`, `diagnostics.reasons[].type` explains why:
 
 - `pinned-conflicts`: Two pinned sections overlap in time. Unpin one section.
 - `credit-range` / `not-enough-courses`: Credit bounds exclude the requested courses. Adjust `minCredits` or `maxCredits`.
-- `no-sections`: A course has zero eligible sections after `openSeatsOnly` or `blockedInstructors` filtering.
+- `no-sections`: A course has zero eligible sections after `blockedInstructors` filtering.
 - `all-conflicts`: Every section combination overlaps in time. Check `diagnostics.courseBreakdown` to identify courses where `conflictingSections === totalSections`.

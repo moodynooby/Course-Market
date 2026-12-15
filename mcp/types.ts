@@ -15,7 +15,6 @@ export interface CourseSearchFilters {
   semesterId: string;
   q?: string;
   subject?: string;
-  openSeatsOnly?: boolean;
   minCredits?: number;
   maxCredits?: number;
   limit: number;

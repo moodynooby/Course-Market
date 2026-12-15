@@ -68,10 +68,6 @@ export function buildVEvent(
     course?.name || '',
     section.instructor ? `Instructor: ${section.instructor}` : '',
   ].filter(Boolean);
-  const remaining = section.capacity - section.enrolled;
-  if (Number.isFinite(remaining)) {
-    descriptionParts.push(`Seats remaining: ${remaining} of ${section.capacity}`);
-  }
   descriptionParts.push(`Generated with AuraIsHub (${SITE_DOMAIN})`);
 
   const rrule = buildRrule([slot.day], slot.endDate);

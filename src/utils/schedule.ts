@@ -178,15 +178,6 @@ export function formatSlotDates(slot: TimeSlot): string {
   return `${formatDate(slot.startDate)} - ${formatDate(slot.endDate)}`;
 }
 
-export function hasOpenSeats(section: Pick<Section, 'capacity' | 'enrolled'>): boolean {
-  return section.capacity <= 0 || section.enrolled < section.capacity;
-}
-
-export function seatsRemaining(section: Pick<Section, 'capacity' | 'enrolled'>): number | null {
-  if (section.capacity <= 0) return null;
-  return Math.max(0, section.capacity - section.enrolled);
-}
-
 export interface ScheduleFeatures {
   creditDelta: number;
   outsideWindowMinutes: number;

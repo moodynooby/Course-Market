@@ -3,7 +3,7 @@ import type { Course, DayOfWeek, Preferences, Section } from '../src/types';
 import { DEFAULT_MAX_SCHEDULES } from '../src/utils/constants';
 import { generateScheduleCandidates } from '../src/utils/generation';
 import { sectionsToIcs } from '../src/utils/icsExport';
-import { hasOpenSeats, hasSectionConflict, seatsRemaining } from '../src/utils/schedule';
+import { hasSectionConflict } from '../src/utils/schedule';
 import { DAY_ORDER } from '../src/utils/schedule-time';
 import type { CourseDataSource, SectionPairSelection } from './types';
 
@@ -30,10 +30,6 @@ export const searchCoursesInputShape = {
     .max(50)
     .optional()
     .describe('Subject prefix filter from list_subjects (e.g. "CS", "MATH")'),
-  openSeatsOnly: z
-    .boolean()
-    .optional()
-    .describe('When true, only include courses with at least one section with open seats'),
   minCredits: z.number().min(0).max(20).optional().describe('Minimum course credits'),
   maxCredits: z.number().min(0).max(20).optional().describe('Maximum course credits'),
   includeSections: z
@@ -135,13 +131,6 @@ export const generateSchedulesInputShape = {
     .max(30)
     .optional()
     .describe('Instructor names (or substrings) to exclude from candidate sections'),
-  openSeatsOnly: z
-    .boolean()
-    .optional()
-    .default(false)
-    .describe(
-      'When true, only consider sections with open seats (except explicitly pinned sections)',
-    ),
   preferences: preferencesInputSchema.describe('Optional scheduling preferences and credit bounds'),
   maxResults: z
     .number()
@@ -176,10 +165,6 @@ function formatSectionPayload(section: Section, course?: Course) {
     credits: course?.credits,
     sectionNumber: section.sectionNumber,
     instructor: section.instructor,
-    capacity: section.capacity,
-    enrolled: section.enrolled,
-    seatsRemaining: seatsRemaining(section),
-    hasOpenSeats: hasOpenSeats(section),
     timeSlots: section.timeSlots,
   };
 }
@@ -244,7 +229,6 @@ export async function handleSearchCourses(
     semesterId: string;
     q?: string;
     subject?: string;
-    openSeatsOnly?: boolean;
     minCredits?: number;
     maxCredits?: number;
     includeSections?: boolean;
@@ -260,7 +244,6 @@ export async function handleSearchCourses(
     semesterId: args.semesterId,
     q: args.q,
     subject: args.subject,
-    openSeatsOnly: args.openSeatsOnly,
     minCredits: args.minCredits,
     maxCredits: args.maxCredits,
     limit,
@@ -276,7 +259,6 @@ export async function handleSearchCourses(
 
   const courses = result.courses.map((course) => {
     const courseSections = sectionsByCourse.get(course.id) ?? [];
-    const openSectionCount = courseSections.filter(hasOpenSeats).length;
     const instructors = [
       ...new Set(courseSections.map((s) => s.instructor.trim()).filter(Boolean)),
     ];
@@ -292,7 +274,6 @@ export async function handleSearchCourses(
       antirequisites: course.antirequisites,
       gerCategories: course.gerCategories,
       sectionCount: courseSections.length,
-      openSectionCount,
       instructors,
       ...(includeSections
         ? { sections: courseSections.map((s) => formatSectionPayload(s, course)) }
@@ -480,7 +461,6 @@ export async function handleGenerateSchedules(
     courseIds?: string[];
     pinnedSections?: Record<string, string>;
     blockedInstructors?: string[];
-    openSeatsOnly?: boolean;
     preferences?: Partial<Preferences>;
     maxResults?: number;
   },
@@ -550,20 +530,13 @@ export async function handleGenerateSchedules(
   const blockedTerms = (args.blockedInstructors ?? [])
     .map((term) => term.trim().toLowerCase())
     .filter(Boolean);
-  const openSeatsOnly = args.openSeatsOnly ?? false;
 
-  if (blockedTerms.length > 0 || openSeatsOnly) {
+  if (blockedTerms.length > 0) {
     for (const [courseId, candidates] of sectionsByCourse.entries()) {
       if (resolvedPinned.has(courseId)) continue;
       const filtered = candidates.filter((section) => {
-        if (openSeatsOnly && !hasOpenSeats(section)) return false;
-        if (blockedTerms.length > 0) {
-          const instructorLower = section.instructor.toLowerCase();
-          if (blockedTerms.some((term) => instructorLower.includes(term))) {
-            return false;
-          }
-        }
-        return true;
+        const instructorLower = section.instructor.toLowerCase();
+        return !blockedTerms.some((term) => instructorLower.includes(term));
       });
       sectionsByCourse.set(courseId, filtered);
     }

@@ -276,8 +276,6 @@ describe('scheduleGenerateSchema', () => {
           courseId: 'c1',
           sectionNumber: '001',
           instructor: 'Prof',
-          capacity: 30,
-          enrolled: 10,
           timeSlots: [
             {
               day: 'M' as const,

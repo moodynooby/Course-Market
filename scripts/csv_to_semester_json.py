@@ -332,8 +332,6 @@ def build_sections(rows: list[dict], semester_id: str) -> list[dict]:
                 "instructor": instructor,
                 "credits": credits,
                 "subject": extract_subject(course_code),
-                "capacity": 0,
-                "enrolled": 0,
                 "timeSlots": time_slots,
                 "description": description,
                 "prerequisites": prerequisites,

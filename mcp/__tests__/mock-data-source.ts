@@ -39,8 +39,6 @@ const SECTIONS: Section[] = [
     courseId: 'c-cs101',
     sectionNumber: '1',
     instructor: 'Dr. Ada Lovelace',
-    capacity: 30,
-    enrolled: 25,
     timeSlots: [
       { day: 'M', startTime: '09:00', endTime: '10:30' },
       { day: 'W', startTime: '09:00', endTime: '10:30' },
@@ -51,8 +49,6 @@ const SECTIONS: Section[] = [
     courseId: 'c-cs101',
     sectionNumber: '2',
     instructor: 'Dr. Alan Turing',
-    capacity: 30,
-    enrolled: 30,
     timeSlots: [
       { day: 'T', startTime: '14:00', endTime: '15:30' },
       { day: 'Th', startTime: '14:00', endTime: '15:30' },
@@ -63,8 +59,6 @@ const SECTIONS: Section[] = [
     courseId: 'c-math201',
     sectionNumber: '1',
     instructor: 'Dr. Emmy Noether',
-    capacity: 40,
-    enrolled: 20,
     timeSlots: [
       { day: 'M', startTime: '09:30', endTime: '11:00' },
       { day: 'W', startTime: '09:30', endTime: '11:00' },
@@ -75,8 +69,6 @@ const SECTIONS: Section[] = [
     courseId: 'c-math201',
     sectionNumber: '2',
     instructor: 'Dr. Carl Gauss',
-    capacity: 40,
-    enrolled: 10,
     timeSlots: [
       { day: 'M', startTime: '11:00', endTime: '12:30' },
       { day: 'W', startTime: '11:00', endTime: '12:30' },
@@ -87,8 +79,6 @@ const SECTIONS: Section[] = [
     courseId: 'c-eng105',
     sectionNumber: '1',
     instructor: 'Prof. Grace Hopper',
-    capacity: 0,
-    enrolled: 0,
     timeSlots: [{ day: 'F', startTime: '10:00', endTime: '12:00' }],
   },
 ];
@@ -139,11 +129,6 @@ export function createMockCourseDataSource(): CourseDataSource {
             secMatch
           );
         });
-      }
-      if (filters.openSeatsOnly) {
-        matched = matched.filter((c) =>
-          SECTIONS.some((s) => s.courseId === c.id && (s.capacity <= 0 || s.enrolled < s.capacity)),
-        );
       }
       const total = matched.length;
       const paged = matched.slice(filters.offset, filters.offset + filters.limit);

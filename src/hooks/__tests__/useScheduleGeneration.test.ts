@@ -58,8 +58,6 @@ const mockSection1: Section = {
   courseId: 'course-1',
   sectionNumber: '1',
   instructor: 'Turing',
-  capacity: 30,
-  enrolled: 20,
   timeSlots: [
     { day: 'M', startTime: '09:00', endTime: '10:15' },
     { day: 'M', startTime: '12:00', endTime: '13:15' },
@@ -71,8 +69,6 @@ const mockSection2: Section = {
   courseId: 'course-1',
   sectionNumber: '2',
   instructor: 'Hopper',
-  capacity: 30,
-  enrolled: 20,
   timeSlots: [{ day: 'T', startTime: '11:00', endTime: '12:15' }],
 };
 
@@ -197,8 +193,6 @@ describe('useScheduleGeneration', () => {
       courseId: 'course-2',
       sectionNumber: '1',
       instructor: 'Knuth',
-      capacity: 30,
-      enrolled: 20,
       timeSlots: [{ day: 'M', startTime: '09:00', endTime: '10:15' }],
     };
 
@@ -208,8 +202,6 @@ describe('useScheduleGeneration', () => {
       courseId: 'course-2',
       sectionNumber: '2',
       instructor: 'Knuth',
-      capacity: 30,
-      enrolled: 20,
       timeSlots: [{ day: 'W', startTime: '14:00', endTime: '15:15' }],
     };
 

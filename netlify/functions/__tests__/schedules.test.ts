@@ -36,8 +36,6 @@ const mockSections = [
     courseId: 'course-1',
     sectionNumber: '01',
     instructor: 'Dr. Turing',
-    capacity: 30,
-    enrolled: 15,
     timeSlots: [
       {
         day: 'M' as const,
@@ -51,8 +49,6 @@ const mockSections = [
     courseId: 'course-2',
     sectionNumber: '01',
     instructor: 'Dr. Gauss',
-    capacity: 30,
-    enrolled: 20,
     timeSlots: [
       {
         day: 'M' as const,

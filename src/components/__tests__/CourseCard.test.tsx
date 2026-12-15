@@ -22,8 +22,6 @@ const mockSections: Section[] = [
     courseId: 'course-1',
     sectionNumber: '1',
     instructor: 'Dr. Alan Turing',
-    capacity: 30,
-    enrolled: 25,
     timeSlots: [
       {
         day: 'M',
@@ -42,8 +40,6 @@ const mockSections: Section[] = [
     courseId: 'course-1',
     sectionNumber: '2',
     instructor: 'Dr. Grace Hopper',
-    capacity: 20,
-    enrolled: 20,
     timeSlots: [
       {
         day: 'T',
@@ -78,7 +74,6 @@ describe('CourseCard', () => {
     expect(screen.getByText('3 cr')).toBeInTheDocument();
     expect(screen.getByText('2 sections')).toBeInTheDocument();
     expect(screen.getByText(/Taught by: Dr. Alan Turing, Dr. Grace Hopper/)).toBeInTheDocument();
-    expect(screen.getByText('5 spots open across sections')).toBeInTheDocument();
   });
 
   it('triggers onExpand when clicking anywhere on the header', () => {
@@ -105,7 +100,7 @@ describe('CourseCard', () => {
     expect(handleExpand).toHaveBeenCalledTimes(1);
   });
 
-  it('renders description, seat availability, day pills, and conflicts when expanded', () => {
+  it('renders description, day pills, and conflicts when expanded', () => {
     const handleExpand = vi.fn();
     const handleSelect = vi.fn();
     const handlePin = vi.fn();
@@ -145,10 +140,7 @@ describe('CourseCard', () => {
       ),
     ).toBeInTheDocument();
 
-    expect(screen.getByText('5 seats left (25/30)')).toBeInTheDocument();
     expect(screen.getByText('Conflict: MATH101 Sec 1')).toBeInTheDocument();
-
-    expect(screen.getByText('Full (0 seats)')).toBeInTheDocument();
     expect(screen.getByText('Selected')).toBeInTheDocument();
 
     expect(screen.getByText('M')).toBeInTheDocument();

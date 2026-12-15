@@ -41,8 +41,7 @@ function deduplicateSections(sections: Section[]): Section[] {
       .map((t) => `${t.day}-${t.startTime}-${t.endTime}@${t.startDate || ''}_${t.endDate || ''}`)
       .sort()
       .join('|');
-    const existing = byPattern.get(key);
-    if (!existing || s.enrolled < existing.enrolled) {
+    if (!byPattern.has(key)) {
       byPattern.set(key, s);
     }
   }

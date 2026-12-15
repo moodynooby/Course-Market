@@ -18,7 +18,7 @@ export const handler = withCors(async (event) => {
     return jsonResponse(400, formatZodError(parseResult.error));
   }
 
-  const { semesterId, q, subject, openSeatsOnly, limit, offset } = parseResult.data;
+  const { semesterId, q, subject, limit, offset } = parseResult.data;
 
   const conditions = [eq(schema.semesterCourses.semesterId, semesterId)];
 
@@ -55,27 +55,6 @@ export const handler = withCors(async (event) => {
     if (searchCondition) {
       conditions.push(searchCondition);
     }
-  }
-
-  if (openSeatsOnly === 'true') {
-    const openSeatSections = await db
-      .select({ courseId: schema.semesterSections.courseId })
-      .from(schema.semesterSections)
-      .where(
-        and(
-          eq(schema.semesterSections.semesterId, semesterId),
-          or(
-            eq(schema.semesterSections.capacity, 0),
-            sql`${schema.semesterSections.enrolled} < ${schema.semesterSections.capacity}`,
-          ),
-        ),
-      );
-
-    const openSeatCourseIds = [...new Set(openSeatSections.map((s) => s.courseId))];
-    if (openSeatCourseIds.length === 0) {
-      return jsonResponse(200, { courses: [], sections: [], total: 0 });
-    }
-    conditions.push(inArray(schema.semesterCourses.id, openSeatCourseIds));
   }
 
   const matchedCourses = await db

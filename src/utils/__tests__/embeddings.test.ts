@@ -46,8 +46,6 @@ describe('getScheduleFeatureVector', () => {
           courseId: 'c1',
           sectionNumber: '001',
           instructor: 'Dr. A',
-          capacity: 30,
-          enrolled: 0,
           timeSlots: [{ day: 'M' as const, startTime: '09:00', endTime: '10:00' }],
         },
       ],

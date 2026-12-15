@@ -36,7 +36,7 @@ describe('courses MCP tools', () => {
     });
     expect(compact.total).toBe(1);
     expect(compact.courses[0].code).toBe('CS 101');
-    expect(compact.courses[0].openSectionCount).toBe(1);
+    expect(compact.courses[0].sectionCount).toBe(2);
     expect('sections' in compact.courses[0]).toBe(false);
 
     const expanded = await handleSearchCourses(ds, {
@@ -57,8 +57,7 @@ describe('courses MCP tools', () => {
     if (!('sections' in found) || !found.sections) {
       throw new Error('Expected course details to include sections');
     }
-    expect(found.sections[0].seatsRemaining).toBe(5);
-    expect(found.sections[1].hasOpenSeats).toBe(false);
+    expect(found.sections).toHaveLength(2);
 
     const missing = await handleGetCourseDetails(ds, {
       semesterId: 'Winter2027',
@@ -91,11 +90,11 @@ describe('courses MCP tools', () => {
     expect(clean.byDay.M).toHaveLength(2);
   });
 
-  it('generates conflict-free schedules with openSeatsOnly, blockedInstructors, and pinnedSections', async () => {
+  it('generates conflict-free schedules with blockedInstructors and pinnedSections', async () => {
     const result = await handleGenerateSchedules(ds, {
       semesterId: 'Winter2027',
       courseCodes: ['CS 101', 'MATH 201'],
-      openSeatsOnly: true,
+      pinnedSections: { 'CS 101': '1' },
     });
     expect(result.totalGenerated).toBe(1);
     expect(result.schedules[0].sections.map((s) => s.id).sort()).toEqual([

@@ -27,7 +27,7 @@ Use this skill to turn a student's desired courses and preferences into conflict
    - Verify any ambiguous course names or codes with `search_courses` before generating schedules.
 
 2. **Collect or confirm constraints**
-   - Map user preferences to `generate_schedules` inputs (`pinnedSections`, `blockedInstructors`, `openSeatsOnly`, and `preferences`).
+   - Map user preferences to `generate_schedules` inputs (`pinnedSections`, `blockedInstructors`, and `preferences`).
    - Consult [preferences-schema.md](./references/preferences-schema.md) when translating nuanced time windows, day avoidance, gaps, or credit bounds.
 
 3. **Generate ranked schedules**
@@ -39,7 +39,7 @@ Use this skill to turn a student's desired courses and preferences into conflict
    - Explain the exact bottleneck (pinned conflict, unavoidable pairwise time conflict, credit range mismatch, or closed sections) and propose concrete relaxations before re-running `generate_schedules`.
 
 5. **Present top options clearly**
-   - Present the top 3 distinct options showing rank, score, total credits, and a day-by-day summary (course code, section number, time range, instructor, seat status).
+   - Present the top 3 distinct options showing rank, score, total credits, and a day-by-day summary (course code, section number, time range, instructor).
    - Highlight key trade-offs between options (for example, Friday off vs. shorter midday gaps).
 
 6. **Verify and export**

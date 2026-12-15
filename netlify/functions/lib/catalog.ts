@@ -18,8 +18,6 @@ export const sectionColumns = {
   courseId: schema.semesterSections.courseId,
   sectionNumber: schema.semesterSections.sectionNumber,
   instructor: schema.semesterSections.instructor,
-  capacity: schema.semesterSections.capacity,
-  enrolled: schema.semesterSections.enrolled,
   timeSlots: schema.semesterSections.timeSlots,
 } as const;
 
@@ -40,8 +38,6 @@ interface SectionRow {
   courseId: string;
   sectionNumber: string;
   instructor: string;
-  capacity: number;
-  enrolled: number;
   timeSlots: unknown;
 }
 
@@ -65,8 +61,6 @@ export function toSection(row: SectionRow): Section {
     courseId: row.courseId,
     sectionNumber: row.sectionNumber,
     instructor: row.instructor,
-    capacity: row.capacity,
-    enrolled: row.enrolled,
     timeSlots: row.timeSlots as TimeSlot[],
   };
 }

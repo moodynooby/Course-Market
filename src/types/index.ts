@@ -16,8 +16,6 @@ export interface Section {
   sectionNumber: string;
   instructor: string;
   timeSlots: TimeSlot[];
-  capacity: number;
-  enrolled: number;
 }
 
 export interface TimeSlot {

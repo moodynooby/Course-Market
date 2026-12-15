@@ -49,8 +49,6 @@ interface SectionJSON {
   instructor: string;
   credits: number;
   subject: string;
-  capacity: number;
-  enrolled: number;
   timeSlots: TimeSlotJSON[];
   description?: string | null;
   prerequisites?: string | null;
@@ -147,8 +145,6 @@ async function seedFromFile(filePath: string) {
       courseId,
       sectionNumber: section.sectionNumber,
       instructor: section.instructor || '',
-      capacity: section.capacity || 0,
-      enrolled: section.enrolled || 0,
       timeSlots: section.timeSlots,
       semesterId,
     });
@@ -205,8 +201,6 @@ async function seedFromFile(filePath: string) {
           courseId: sql`excluded.course_id`,
           sectionNumber: sql`excluded.section_number`,
           instructor: sql`excluded.instructor`,
-          capacity: sql`excluded.capacity`,
-          enrolled: sql`excluded.enrolled`,
           timeSlots: sql`excluded.time_slots`,
           semesterId: sql`excluded.semester_id`,
         },

@@ -51,8 +51,6 @@ function mapSectionRow(row: {
   courseId: string;
   sectionNumber: string;
   instructor: string;
-  capacity: number;
-  enrolled: number;
   timeSlots: unknown;
 }): Section {
   return {
@@ -60,8 +58,6 @@ function mapSectionRow(row: {
     courseId: row.courseId,
     sectionNumber: row.sectionNumber,
     instructor: row.instructor,
-    capacity: row.capacity,
-    enrolled: row.enrolled,
     timeSlots: (Array.isArray(row.timeSlots) ? row.timeSlots : []) as TimeSlot[],
   };
 }
@@ -83,8 +79,6 @@ const SECTION_COLUMNS = {
   courseId: semesterSections.courseId,
   sectionNumber: semesterSections.sectionNumber,
   instructor: semesterSections.instructor,
-  capacity: semesterSections.capacity,
-  enrolled: semesterSections.enrolled,
   timeSlots: semesterSections.timeSlots,
 };
 
@@ -128,8 +122,7 @@ export class DbCourseDataSource implements CourseDataSource {
   }
 
   async searchCourses(filters: CourseSearchFilters): Promise<CourseSearchResult> {
-    const { semesterId, q, subject, openSeatsOnly, minCredits, maxCredits, limit, offset } =
-      filters;
+    const { semesterId, q, subject, minCredits, maxCredits, limit, offset } = filters;
 
     const conditions = [eq(semesterCourses.semesterId, semesterId)];
 
@@ -173,27 +166,6 @@ export class DbCourseDataSource implements CourseDataSource {
       if (searchCondition) {
         conditions.push(searchCondition);
       }
-    }
-
-    if (openSeatsOnly) {
-      const openSeatSections = await db
-        .select({ courseId: semesterSections.courseId })
-        .from(semesterSections)
-        .where(
-          and(
-            eq(semesterSections.semesterId, semesterId),
-            or(
-              eq(semesterSections.capacity, 0),
-              sql`${semesterSections.enrolled} < ${semesterSections.capacity}`,
-            ),
-          ),
-        );
-
-      const openSeatCourseIds = [...new Set(openSeatSections.map((s) => s.courseId))];
-      if (openSeatCourseIds.length === 0) {
-        return { courses: [], sections: [], total: 0 };
-      }
-      conditions.push(inArray(semesterCourses.id, openSeatCourseIds));
     }
 
     const matchedCourses = await db

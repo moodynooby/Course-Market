@@ -30,8 +30,6 @@ function makeSection(overrides: Partial<Section>): Section {
     sectionNumber: '001',
     instructor: 'Dr. Test',
     timeSlots: [],
-    capacity: 30,
-    enrolled: 0,
     ...overrides,
   };
 }
@@ -134,8 +132,6 @@ function scheduleWithCredits(id: string, totalCredits: number): Schedule {
         sectionNumber: '001',
         instructor: '',
         timeSlots: [makeTimeSlot('M', '10:00', '11:00')],
-        capacity: 30,
-        enrolled: 0,
       },
     ],
     totalCredits,

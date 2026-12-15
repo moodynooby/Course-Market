@@ -106,8 +106,6 @@ export const scheduleGenerateSchema = z.object({
       courseId: z.string(),
       sectionNumber: z.string(),
       instructor: z.string(),
-      capacity: z.number(),
-      enrolled: z.number(),
       timeSlots: z.array(
         z.object({
           day: z.enum(['M', 'T', 'W', 'Th', 'F', 'Sa', 'Su']),
@@ -127,8 +125,6 @@ export const scheduleGenerateSchema = z.object({
         courseId: z.string(),
         sectionNumber: z.string(),
         instructor: z.string(),
-        capacity: z.number(),
-        enrolled: z.number(),
         timeSlots: z.array(z.any()),
       }),
     )
@@ -148,7 +144,6 @@ export const courseSearchQuerySchema = z.object({
   semesterId: z.string().min(1, 'semesterId is required'),
   q: z.string().optional(),
   subject: z.string().optional(),
-  openSeatsOnly: z.enum(['true', 'false']).optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
   offset: z.coerce.number().int().min(0).default(0),
 });

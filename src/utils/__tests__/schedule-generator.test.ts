@@ -17,8 +17,6 @@ function makeSection(overrides: Partial<Section> & { timeSlots: TimeSlot[] }): S
     courseId: 'c1',
     sectionNumber: '001',
     instructor: 'Dr. Test',
-    capacity: 30,
-    enrolled: 0,
     ...overrides,
   };
 }
@@ -269,8 +267,6 @@ describe('clusterSchedulesBySimilarity', () => {
     courseId: 'c1',
     sectionNumber: '001',
     instructor: 'Dr. A',
-    capacity: 30,
-    enrolled: 0,
     timeSlots: [
       { day: 'M' as const, startTime: '09:00', endTime: '10:00' },
       { day: 'W' as const, startTime: '09:00', endTime: '10:00' },
@@ -282,8 +278,6 @@ describe('clusterSchedulesBySimilarity', () => {
     courseId: 'c2',
     sectionNumber: '001',
     instructor: 'Dr. B',
-    capacity: 30,
-    enrolled: 0,
     timeSlots: [
       { day: 'T' as const, startTime: '18:00', endTime: '19:00' },
       { day: 'Th' as const, startTime: '18:00', endTime: '19:00' },

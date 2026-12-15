@@ -35,7 +35,7 @@ import { useToast } from '../context/ToastContext';
 import { useProfessorsMap } from '../hooks/useProfessorsMap';
 import { searchCourses } from '../services/search';
 import type { Course, Section } from '../types';
-import { hasOpenSeats, hasSectionConflict } from '../utils/schedule';
+import { hasSectionConflict } from '../utils/schedule';
 
 const SEARCH_DEBOUNCE_MS = 150;
 
@@ -66,7 +66,6 @@ export default function CoursesPage() {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [subject, setSubject] = useState('all');
   const [hideConflicts, setHideConflicts] = useState(false);
-  const [openSeatsOnly, setOpenSeatsOnly] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [semesterMenuAnchor, setSemesterMenuAnchor] = useState<null | HTMLElement>(null);
 
@@ -163,13 +162,6 @@ export default function CoursesPage() {
       result = result.filter((course) => selectedSections.has(course.id));
     }
 
-    if (openSeatsOnly) {
-      result = result.filter((course) => {
-        const courseSecs = courseSectionsMap.get(course.id) || [];
-        return courseSecs.some(hasOpenSeats);
-      });
-    }
-
     if (hideConflicts && selectedSections.size > 0) {
       result = result.filter((course) => {
         if (selectedSections.has(course.id)) return true;
@@ -178,10 +170,7 @@ export default function CoursesPage() {
       });
     }
 
-    if (
-      !showSelectedOnly &&
-      (debouncedSearch.trim() || subject !== 'all' || openSeatsOnly || hideConflicts)
-    ) {
+    if (!showSelectedOnly && (debouncedSearch.trim() || subject !== 'all' || hideConflicts)) {
       const selected: Course[] = [];
       const unselected: Course[] = [];
       for (const course of result) {
@@ -199,18 +188,13 @@ export default function CoursesPage() {
     subject,
     selectedSections,
     showSelectedOnly,
-    openSeatsOnly,
     hideConflicts,
     courseSectionsMap,
     conflictIds,
   ]);
 
   const hasActiveFilters =
-    debouncedSearch.trim() !== '' ||
-    subject !== 'all' ||
-    showSelectedOnly ||
-    hideConflicts ||
-    openSeatsOnly;
+    debouncedSearch.trim() !== '' || subject !== 'all' || showSelectedOnly || hideConflicts;
 
   const handleResetFilters = useCallback(() => {
     setSearch('');
@@ -218,7 +202,6 @@ export default function CoursesPage() {
     setSubject('all');
     setShowSelectedOnly(false);
     setHideConflicts(false);
-    setOpenSeatsOnly(false);
   }, []);
 
   const handleSelectSection = useCallback(
@@ -576,14 +559,6 @@ export default function CoursesPage() {
           variant={showSelectedOnly ? 'filled' : 'outlined'}
           onClick={() => setShowSelectedOnly((v) => !v)}
           disabled={selectedCourseInfo.items.length === 0}
-          size="small"
-        />
-        <Chip
-          label="Open Seats Only"
-          clickable
-          color={openSeatsOnly ? 'primary' : 'default'}
-          variant={openSeatsOnly ? 'filled' : 'outlined'}
-          onClick={() => setOpenSeatsOnly((v) => !v)}
           size="small"
         />
         <Chip
