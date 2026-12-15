@@ -236,7 +236,7 @@ export function useScheduleGeneration({
 
   useEffect(() => {
     if (!searchQuery.trim() || generatedSchedules.length === 0) {
-      setSearchResults([]);
+      setSearchResults((prev) => (prev.length === 0 ? prev : []));
       return;
     }
 
