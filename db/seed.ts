@@ -53,6 +53,9 @@ interface SectionJSON {
   enrolled: number;
   timeSlots: TimeSlotJSON[];
   description?: string | null;
+  prerequisites?: string | null;
+  antirequisites?: string | null;
+  gerCategories?: string | null;
 }
 
 interface SemesterJSONFile {
@@ -127,6 +130,9 @@ async function seedFromFile(filePath: string) {
         subject: section.subject,
         credits: section.credits,
         description: section.description ?? undefined,
+        prerequisites: section.prerequisites ?? undefined,
+        antirequisites: section.antirequisites ?? undefined,
+        gerCategories: section.gerCategories ?? undefined,
         semesterId,
       });
     }
@@ -180,6 +186,10 @@ async function seedFromFile(filePath: string) {
           subject: sql`excluded.subject`,
           credits: sql`excluded.credits`,
           description: sql`excluded.description`,
+          // Coalesce: a stale import file without these keys must not wipe populated metadata.
+          prerequisites: sql`coalesce(excluded.prerequisites, ${semesterCourses.prerequisites})`,
+          antirequisites: sql`coalesce(excluded.antirequisites, ${semesterCourses.antirequisites})`,
+          gerCategories: sql`coalesce(excluded.ger_categories, ${semesterCourses.gerCategories})`,
           semesterId: sql`excluded.semester_id`,
         },
       });

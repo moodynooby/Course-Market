@@ -17,7 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Dual-cloud portability support: universal Node/Serverless adapter (`api/_adapter.ts`, `api/[...path].ts`), `vercel.json` rewrites and headers, and Netlify `/api/*` redirection so AuraIsHub deploys seamlessly to both Vercel and Netlify.
 - Server-side schedule generation and optimization endpoint (`POST /api/schedules/generate`) with client offline fallback.
 - Server-side course search and filtering endpoint (`GET /api/courses/search`) with instructor, subject, and open seats querying.
-- Winter 2027 course directory import: `.xlsx` and `.csv` conversion with standard-library XLSX parsing, section-level IDs that include the semester, and course descriptions carried into the generated import file.
+- Winter 2027 course directory import: `.xlsx` and `.csv` conversion with standard-library XLSX parsing, section-level IDs that include the semester, and course descriptions carried into the generated import file. The converter discovers a single root-level source, prefers `.xlsx` over a same-basename CSV, rejects ambiguous source sets, and filters faculty placeholders case-insensitively.
+- Course catalog metadata: preserve prerequisite and antirequisite text and GER categories through import, database, API, and expanded course details. These fields are informational and do not affect schedule generation.
 - Unified reactive persistence architecture: `CourseSelectionContext` centralized domain state and `useAutoPersistence` coalesced auto-sync engine with guaranteed lifecycle flushes.
 - Dashboard header schedule actions toolbar: unified `[Explore Alternatives]`, `[Find Best Schedule]`, and `[Preferences]` controls adjacent to the header, immune to viewport displacement from course addition, paired with accessible loading, progress, and toast notifications.
 - Courses-only Streamable HTTP MCP server (`POST /api/mcp`) with Netlify and Vercel parity, exposing 7 read-only course/schedule tools, 3 resources, and 2 prompts strictly isolated from trading, Rate My Professor, and user-profile data.
@@ -45,6 +46,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Recovery after a failed cached semester request.
 - Deduplicated native Auth0 callback recognition across `auth.ts`, `nativeAuth.ts`, and `deepLinks.ts`.
 - Preference sync dirty flag is now cleared only after a successful cloud push, preventing lost local edits on failed sync.
+- `useScheduleGeneration` search-effect render loop: unconditionally resetting search results on every `allCourses` identity change re-rendered forever, hanging the hook's test file; the reset now bails out when results are already empty.
 
 ### Changed
 
@@ -67,6 +69,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Semester seeding is now a full refresh: courses and sections are upserted, rows removed from the directory are deleted, and `pnpm run db:seed` seeds every `.import/semesters/*.json` by default.
 - `db:seed` and `db:migrate` read `.env` only when it exists, so shell-provided `DATABASE_URL` values work.
 - Seeded scratch files under `.import/semesters/` are deleted after a successful seed, keeping the database as the only course source.
+- Major toolchain upgrades: TypeScript 7.0.2 (native compiler), Vitest 5.1.2 with `@vitest/coverage-v8` 5.1.2, `@testing-library/jest-dom` 8.0.0, `happy-dom` 21.0.4, `@netlify/vite-plugin` 3.2.0, `markdownlint-cli2` 0.24.2, `@types/node` 26.6.12, and pnpm 12.29.0 (`packageManager` field and Netlify `PNPM_VERSION`); full lint gate green.
 
 ### Removed
 

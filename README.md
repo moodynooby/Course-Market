@@ -171,13 +171,14 @@ Push needs real credentials set on Netlify (Functions): `FCM_PROJECT_ID` and `FC
 
 Requires `DATABASE_URL` (environment variable or `.env`) pointing at the PostgreSQL/Neon database.
 
+After schema changes, apply them to the target database with `pnpm run db:push` before deploying code that reads the new columns.
+
 ### Step 1 — Course directory to JSON
 
-The university course directory `.xlsx` is the source of truth; its `.csv` export is kept only for quick inspection. The converter accepts either format, uses the workbook's first worksheet for `.xlsx`, and validates section ids, weekdays, and time ranges before writing.
+The university course directory `.xlsx` is the source of truth; its `.csv` export is kept only for quick inspection. The converter accepts either format, uses the workbook's first worksheet for `.xlsx`, and validates section ids, weekdays, and time ranges before writing. It carries prerequisite and antirequisite text plus GER categories into the course catalog. These details are informational and do not affect schedule generation. When exactly one source is present at the repository root, it is detected automatically. If both `.xlsx` and `.csv` files share a basename, the workbook takes precedence; select a file explicitly with `--input` when multiple distinct directories are present.
 
 ```bash
 python3 scripts/csv_to_semester_json.py \
-  --input Course_Directory_Winter_2027.xlsx \
   --semester-id Winter2027 \
   --semester-name "Winter Semester 2027"
 ```

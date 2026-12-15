@@ -8,6 +8,9 @@ export const courseColumns = {
   subject: schema.semesterCourses.subject,
   credits: schema.semesterCourses.credits,
   description: schema.semesterCourses.description,
+  prerequisites: schema.semesterCourses.prerequisites,
+  antirequisites: schema.semesterCourses.antirequisites,
+  gerCategories: schema.semesterCourses.gerCategories,
 } as const;
 
 export const sectionColumns = {
@@ -27,6 +30,9 @@ interface CourseRow {
   subject: string;
   credits: number;
   description: string | null;
+  prerequisites: string | null;
+  antirequisites: string | null;
+  gerCategories: string | null;
 }
 
 interface SectionRow {
@@ -47,6 +53,9 @@ export function toCourse(row: CourseRow): Course {
     subject: row.subject,
     credits: row.credits,
     description: row.description ?? undefined,
+    prerequisites: row.prerequisites ?? undefined,
+    antirequisites: row.antirequisites ?? undefined,
+    gerCategories: row.gerCategories ?? undefined,
   };
 }
 

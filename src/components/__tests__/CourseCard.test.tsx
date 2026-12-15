@@ -11,6 +11,9 @@ const mockCourse: Course = {
   subject: 'CSE',
   credits: 3,
   description: 'Foundational programming and algorithmic problem solving.',
+  prerequisites: 'CSE100 Foundations\n  AND MAT101 Calculus',
+  antirequisites: 'CSE201 Advanced Computing',
+  gerCategories: 'Humanities',
 };
 
 const mockSections: Section[] = [
@@ -130,6 +133,17 @@ describe('CourseCard', () => {
     expect(
       screen.getByText('Foundational programming and algorithmic problem solving.'),
     ).toBeInTheDocument();
+    expect(screen.getByText('Prerequisites')).toBeInTheDocument();
+    expect(screen.getByText(/CSE100 Foundations\s+AND MAT101 Calculus/)).toBeInTheDocument();
+    expect(screen.getByText('Antirequisites')).toBeInTheDocument();
+    expect(screen.getByText('CSE201 Advanced Computing')).toBeInTheDocument();
+    expect(screen.getByText('GER Categories')).toBeInTheDocument();
+    expect(screen.getByText('Humanities')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Directory information only. These details do not affect schedule generation.',
+      ),
+    ).toBeInTheDocument();
 
     expect(screen.getByText('5 seats left (25/30)')).toBeInTheDocument();
     expect(screen.getByText('Conflict: MATH101 Sec 1')).toBeInTheDocument();
@@ -148,5 +162,34 @@ describe('CourseCard', () => {
     const pinBtn = screen.getByRole('button', { name: /Unpin section/i });
     fireEvent.click(pinBtn);
     expect(handlePin).toHaveBeenCalledWith('sec-2');
+  });
+
+  it('renders legacy courses without directory metadata', () => {
+    const handleExpand = vi.fn();
+    const handleSelect = vi.fn();
+
+    render(
+      <MemoryRouter>
+        <CourseCard
+          course={{
+            id: 'course-legacy',
+            code: 'CSE101',
+            name: 'Introduction to Computer Science',
+            subject: 'CSE',
+            credits: 3,
+          }}
+          sections={mockSections}
+          isExpanded={true}
+          conflictIds={new Set()}
+          onExpand={handleExpand}
+          onSelectSection={handleSelect}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('CSE101')).toBeInTheDocument();
+    expect(screen.queryByText('Prerequisites')).not.toBeInTheDocument();
+    expect(screen.queryByText('Antirequisites')).not.toBeInTheDocument();
+    expect(screen.queryByText('GER Categories')).not.toBeInTheDocument();
   });
 });

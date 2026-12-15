@@ -88,6 +88,12 @@ export const CourseCard = memo(function CourseCard({
     };
   }, [sections]);
 
+  const catalogDetails = [
+    { label: 'Prerequisites', value: course.prerequisites },
+    { label: 'Antirequisites', value: course.antirequisites },
+    { label: 'GER Categories', value: course.gerCategories },
+  ].filter((detail) => detail.value?.trim());
+
   return (
     <Card
       variant="outlined"
@@ -262,6 +268,49 @@ export const CourseCard = memo(function CourseCard({
             >
               <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.5 }}>
                 {course.description}
+              </Typography>
+            </Box>
+          )}
+          {catalogDetails.length > 0 && (
+            <Box
+              sx={{
+                mb: 2,
+                p: 1.5,
+                borderRadius: 2,
+                bgcolor: alpha(theme.palette.action.hover, 0.25),
+              }}
+            >
+              <Stack component="dl" spacing={1.25} sx={{ m: 0 }}>
+                {catalogDetails.map(({ label, value }) => (
+                  <Box key={label} component="div">
+                    <Typography
+                      component="dt"
+                      variant="caption"
+                      sx={{ color: 'text.secondary', fontWeight: 700 }}
+                    >
+                      {label}
+                    </Typography>
+                    <Typography
+                      component="dd"
+                      variant="body2"
+                      sx={{
+                        m: 0,
+                        color: 'text.primary',
+                        lineHeight: 1.5,
+                        whiteSpace: 'pre-wrap',
+                        overflowWrap: 'anywhere',
+                      }}
+                    >
+                      {value}
+                    </Typography>
+                  </Box>
+                ))}
+              </Stack>
+              <Typography
+                variant="caption"
+                sx={{ display: 'block', mt: 1.25, color: 'text.secondary' }}
+              >
+                Directory information only. These details do not affect schedule generation.
               </Typography>
             </Box>
           )}

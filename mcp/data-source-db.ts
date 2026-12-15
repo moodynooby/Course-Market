@@ -29,6 +29,9 @@ function mapCourseRow(row: {
   subject: string;
   credits: number;
   description: string | null;
+  prerequisites: string | null;
+  antirequisites: string | null;
+  gerCategories: string | null;
 }): Course {
   return {
     id: row.id,
@@ -37,6 +40,9 @@ function mapCourseRow(row: {
     subject: row.subject,
     credits: row.credits,
     description: row.description ?? undefined,
+    prerequisites: row.prerequisites ?? undefined,
+    antirequisites: row.antirequisites ?? undefined,
+    gerCategories: row.gerCategories ?? undefined,
   };
 }
 
@@ -67,6 +73,9 @@ const COURSE_COLUMNS = {
   subject: semesterCourses.subject,
   credits: semesterCourses.credits,
   description: semesterCourses.description,
+  prerequisites: semesterCourses.prerequisites,
+  antirequisites: semesterCourses.antirequisites,
+  gerCategories: semesterCourses.gerCategories,
 };
 
 const SECTION_COLUMNS = {
@@ -235,6 +244,9 @@ export class DbCourseDataSource implements CourseDataSource {
       subject: string;
       credits: number;
       description: string | null;
+      prerequisites: string | null;
+      antirequisites: string | null;
+      gerCategories: string | null;
     } | null = null;
 
     if (identifier.courseId?.trim()) {

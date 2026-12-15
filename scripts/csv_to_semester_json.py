@@ -7,6 +7,11 @@ course, and the `Schedule` cell lists every section and its weekly meetings.
 Usage:
     # Generate .import/semesters/Winter2027.json
     python3 scripts/csv_to_semester_json.py \
+        --semester-id Winter2027 \
+        --semester-name "Winter Semester 2027"
+
+    # Select a specific course directory when multiple source files are present
+    python3 scripts/csv_to_semester_json.py \
         --input Course_Directory_Winter_2027.xlsx \
         --semester-id Winter2027 \
         --semester-name "Winter Semester 2027"
@@ -71,7 +76,7 @@ LEGACY_SLOT_PATTERN = re.compile(
 )
 
 COURSE_CODE_PATTERN = re.compile(r"^([A-Z]+\s*\d+)")
-PLACEHOLDER_NAMES = {"Not added", "To Be Announced", "TBA"}
+PLACEHOLDER_NAMES = {"not added", "to be announced", "tba"}
 
 
 def split_instructor_names(raw: str) -> list[str]:
@@ -96,7 +101,7 @@ def split_instructor_names(raw: str) -> list[str]:
     names = []
     for name in split_parts:
         cleaned = re.sub(r"\.\.\.$", "", name).strip()
-        if cleaned and cleaned not in PLACEHOLDER_NAMES:
+        if cleaned and cleaned.casefold() not in PLACEHOLDER_NAMES:
             names.append(cleaned)
     return names
 
@@ -109,6 +114,11 @@ def clean_course_code(raw: str) -> str:
 def extract_subject(course_code: str) -> str:
     match = re.match(r"^([A-Z]+)", course_code)
     return match.group(1) if match else course_code
+
+
+def clean_optional_text(raw: str | None) -> str | None:
+    value = (raw or "").strip()
+    return None if not value or value.casefold() == "none" else value
 
 
 def parse_date_to_iso(date_str: str | None) -> str | None:
@@ -300,7 +310,10 @@ def build_sections(rows: list[dict], semester_id: str) -> list[dict]:
                 f"Course {course_code} has invalid credits {row.get('Credits')!r}"
             ) from error
 
-        description = (row.get("Course Description") or "").strip() or None
+        description = clean_optional_text(row.get("Course Description"))
+        prerequisites = clean_optional_text(row.get("Prerequisite Course"))
+        antirequisites = clean_optional_text(row.get("Antirequisite Course"))
+        ger_categories = clean_optional_text(row.get("GER Categories"))
         instructor = ", ".join(split_instructor_names(row.get("Faculty") or ""))
 
         for section_number, time_slots in parse_sections(row.get("Schedule")):
@@ -323,6 +336,9 @@ def build_sections(rows: list[dict], semester_id: str) -> list[dict]:
                 "enrolled": 0,
                 "timeSlots": time_slots,
                 "description": description,
+                "prerequisites": prerequisites,
+                "antirequisites": antirequisites,
+                "gerCategories": ger_categories,
             })
 
     return sections
@@ -359,10 +375,24 @@ def validate_semester(data: dict) -> list[str]:
 
 def resolve_inputs(input_paths: list[str] | None) -> list[Path]:
     if not input_paths:
-        return sorted(
-            path for path in (PROJECT_ROOT / "scripts").glob("*")
+        candidates = sorted(
+            path for path in PROJECT_ROOT.glob("Course_Directory_*")
             if path.suffix.lower() in {".csv", ".xlsx"}
         )
+        sources_by_stem: dict[str, Path] = {}
+        for path in candidates:
+            stem = path.stem.casefold()
+            existing = sources_by_stem.get(stem)
+            if existing is None or path.suffix.lower() == ".xlsx":
+                sources_by_stem[stem] = path
+
+        sources = sorted(sources_by_stem.values())
+        if len(sources) > 1:
+            names = ", ".join(path.name for path in sources)
+            raise ValueError(
+                f"Multiple course directory files found ({names}); pass --input to select one"
+            )
+        return sources
 
     resolved = []
     for raw_path in input_paths:
@@ -412,7 +442,7 @@ def main() -> None:
         "--input",
         nargs="*",
         default=None,
-        help="Directory files (.csv/.xlsx); defaults to all in scripts/",
+        help="Directory files (.csv/.xlsx); defaults to the single Course_Directory_* file at the repository root",
     )
     parser.add_argument("--semester-id", required=True, help="e.g. Winter2027")
     parser.add_argument(
@@ -428,7 +458,11 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    directory_files = resolve_inputs(args.input)
+    try:
+        directory_files = resolve_inputs(args.input)
+    except ValueError as error:
+        print(f"Error: {error}")
+        sys.exit(1)
     if not directory_files:
         print("Error: no .csv or .xlsx course directory files found.")
         sys.exit(1)

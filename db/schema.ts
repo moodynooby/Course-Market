@@ -106,6 +106,9 @@ export const semesterCourses = pgTable('semester_courses', {
   subject: varchar('subject', { length: 50 }).notNull(),
   credits: doublePrecision('credits').notNull().default(0),
   description: text('description'),
+  prerequisites: text('prerequisites'),
+  antirequisites: text('antirequisites'),
+  gerCategories: text('ger_categories'),
   semesterId: varchar('semester_id', { length: 50 })
     .notNull()
     .references(() => semesters.id),

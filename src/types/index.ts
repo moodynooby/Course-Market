@@ -5,6 +5,9 @@ export interface Course {
   subject: string;
   credits: number;
   description?: string;
+  prerequisites?: string;
+  antirequisites?: string;
+  gerCategories?: string;
 }
 
 export interface Section {
